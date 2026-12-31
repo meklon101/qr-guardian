@@ -3,9 +3,18 @@
 Run with: streamlit run app.py
 """
 
+import base64
+import os
+
 import cv2
 import numpy as np
 import streamlit as st
+import streamlit.components.v1 as components
+
+rear_camera = components.declare_component(
+    "rear_camera",
+    path=os.path.join(os.path.dirname(__file__), "camera_component"),
+)
 
 from project import (
     analyze_content,
@@ -78,6 +87,16 @@ TEXT = {
 }
 
 
+def decode_bytes(raw):
+    """Decode QR text from raw image bytes."""
+    data = np.frombuffer(raw, dtype=np.uint8)
+    image = cv2.imdecode(data, cv2.IMREAD_COLOR)
+    if image is None:
+        return ""
+    text, _, _ = cv2.QRCodeDetector().detectAndDecode(image)
+    return text.strip()
+
+
 def decode_image(uploaded_file):
     """Decode QR text from an uploaded or camera image."""
     data = np.frombuffer(uploaded_file.getvalue(), dtype=np.uint8)
@@ -127,9 +146,25 @@ def show_result(text, live, words):
 
 def main():
     st.set_page_config(page_title="QR Guardian", page_icon="🛡️")
-    language = st.selectbox("Language / שפה / اللغة", list(TEXT))
+    language = st.selectbox("lang", ["עברית", "English", "العربية"], label_visibility="collapsed")
     words = TEXT[language]
 
+    st.markdown(
+        """
+        <style>
+        .stApp { background: linear-gradient(160deg, #0d1117 0%, #161b22 60%, #1f1115 100%); }
+        h1 { font-size: 2.6rem !important; }
+        .stButton > button {
+            width: 100%; padding: 0.8rem; font-size: 1.15rem; font-weight: 700;
+            border-radius: 14px; background: #ff4b4b; color: white; border: 0;
+        }
+        .stButton > button:hover { background: #ff6b6b; color: white; }
+        [data-testid="stMetricValue"] { font-size: 2.4rem; }
+        #MainMenu, footer { visibility: hidden; }
+        </style>
+        """,
+        unsafe_allow_html=True,
+    )
     st.title("🛡️ QR Guardian")
     st.write(words["subtitle"])
     live = st.toggle(words["live"], value=True)
@@ -139,9 +174,11 @@ def main():
     )
 
     with camera_tab:
-        photo = st.camera_input(words["take_photo"])
-        if photo and st.button(words["check"], key="check_camera"):
-            text = decode_image(photo)
+        st.write(words["take_photo"])
+        photo_data = rear_camera(key="rear_camera")
+        if photo_data:
+            raw = base64.b64decode(photo_data.split(",", 1)[1])
+            text = decode_bytes(raw)
             if text:
                 show_result(text, live, words)
             else:
