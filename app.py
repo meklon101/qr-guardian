@@ -47,7 +47,7 @@ TEXT = {
         "big_text": "Big text",
     },
     "עברית": {
-        "subtitle": "בודקים את הקוד לפני שפותחים אותו, ומגלים זיופים בזמן.",
+        "subtitle": "בודקים את קוד ה־⁦QR⁩ לפני שפותחים אותו, ומגלים זיופים בזמן.",
         "camera": "מצלמה",
         "upload": "העלאת תמונה",
         "link": "הדבקת קישור",
@@ -204,7 +204,7 @@ def show_result(text, live, words, language="English"):
 
 def main():
     st.set_page_config(page_title="QR Guardian", page_icon="🛡️")
-    language = st.session_state.get("language", "עברית")
+    language = st.session_state.get("language", "English")
     words = TEXT[language]
 
     st.markdown(
@@ -237,8 +237,8 @@ def main():
         unsafe_allow_html=True,
     )
     language = st.selectbox(
-        "lang", ["עברית", "English", "العربية"],
-        index=["עברית", "English", "العربية"].index(language),
+        "lang", ["English", "עברית", "العربية"],
+        index=["English", "עברית", "العربية"].index(language),
         label_visibility="collapsed", key="language",
     )
     words = TEXT[language]
