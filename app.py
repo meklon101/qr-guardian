@@ -1,0 +1,171 @@
+"""QR Guardian web panel.
+
+Run with: streamlit run app.py
+"""
+
+import cv2
+import numpy as np
+import streamlit as st
+
+from project import (
+    analyze_content,
+    calculate_risk_score,
+    check_online,
+    verdict,
+)
+
+TEXT = {
+    "English": {
+        "subtitle": "Check a QR code or link before you open it.",
+        "camera": "Camera",
+        "upload": "Upload image",
+        "link": "Paste link",
+        "take_photo": "Take a photo of the QR code",
+        "choose_image": "Choose a QR image",
+        "paste": "Paste a link or QR text",
+        "live": "Live online checks",
+        "check": "Check",
+        "found": "QR code contains",
+        "score": "Risk score",
+        "no_qr": "No QR code found. Try a clearer photo.",
+        "empty": "Add a photo, image or link first.",
+        "safe": "LIKELY SAFE",
+        "suspicious": "SUSPICIOUS",
+        "dangerous": "DANGEROUS",
+        "no_signs": "No phishing signs found.",
+        "warning": "Do not enter passwords or payment details unless you trust this link.",
+    },
+    "עברית": {
+        "subtitle": "בדוק קוד QR או קישור לפני שאתה פותח אותו.",
+        "camera": "מצלמה",
+        "upload": "העלאת תמונה",
+        "link": "הדבקת קישור",
+        "take_photo": "צלם את קוד ה־QR",
+        "choose_image": "בחר תמונת QR",
+        "paste": "הדבק קישור או טקסט QR",
+        "live": "בדיקות חיות באינטרנט",
+        "check": "בדוק",
+        "found": "הקוד מכיל",
+        "score": "ציון סיכון",
+        "no_qr": "לא נמצא קוד QR. נסה תמונה ברורה יותר.",
+        "empty": "הוסף קודם תמונה או קישור.",
+        "safe": "כנראה בטוח",
+        "suspicious": "חשוד",
+        "dangerous": "מסוכן",
+        "no_signs": "לא נמצאו סימני פישינג.",
+        "warning": "אל תזין סיסמה או פרטי תשלום אם אינך סומך על הקישור.",
+    },
+    "العربية": {
+        "subtitle": "افحص رمز QR أو الرابط قبل فتحه.",
+        "camera": "الكاميرا",
+        "upload": "رفع صورة",
+        "link": "لصق رابط",
+        "take_photo": "صوّر رمز QR",
+        "choose_image": "اختر صورة QR",
+        "paste": "الصق رابطًا أو نص QR",
+        "live": "فحوصات مباشرة عبر الإنترنت",
+        "check": "افحص",
+        "found": "يحتوي الرمز على",
+        "score": "درجة الخطر",
+        "no_qr": "لم يتم العثور على رمز QR. جرّب صورة أوضح.",
+        "empty": "أضف صورة أو رابطًا أولًا.",
+        "safe": "آمن على الأرجح",
+        "suspicious": "مشبوه",
+        "dangerous": "خطير",
+        "no_signs": "لم يتم العثور على علامات تصيّد.",
+        "warning": "لا تدخل كلمة مرور أو بيانات دفع إذا لم تثق بالرابط.",
+    },
+}
+
+
+def decode_image(uploaded_file):
+    """Decode QR text from an uploaded or camera image."""
+    data = np.frombuffer(uploaded_file.getvalue(), dtype=np.uint8)
+    image = cv2.imdecode(data, cv2.IMREAD_COLOR)
+    if image is None:
+        return ""
+    text, _, _ = cv2.QRCodeDetector().detectAndDecode(image)
+    return text.strip()
+
+
+def show_result(text, live, words):
+    findings = analyze_content(text)
+    if live and text.lower().startswith(("http://", "https://")):
+        with st.spinner("..."):
+            findings.extend(check_online(text))
+
+    score = calculate_risk_score(findings)
+    result = verdict(score)
+    label = {
+        "LIKELY SAFE": words["safe"],
+        "SUSPICIOUS": words["suspicious"],
+        "DANGEROUS": words["dangerous"],
+    }[result]
+
+    st.write(f"**{words['found']}:** `{text}`")
+    st.metric(words["score"], f"{score}/100")
+
+    if result == "DANGEROUS":
+        st.error(label)
+    elif result == "SUSPICIOUS":
+        st.warning(label)
+    else:
+        st.success(label)
+
+    real_findings = [f for f in findings if f["severity"] != "info"]
+    if not real_findings:
+        st.write(words["no_signs"])
+
+    icons = {"high": "🔴", "medium": "🟠", "low": "🟡", "info": "🔵"}
+    for finding in findings:
+        icon = icons.get(finding["severity"], "•")
+        st.write(f"{icon} **{finding['title']}**")
+        st.caption(finding["detail"])
+
+    st.info(words["warning"])
+
+
+def main():
+    st.set_page_config(page_title="QR Guardian", page_icon="🛡️")
+    language = st.selectbox("Language / שפה / اللغة", list(TEXT))
+    words = TEXT[language]
+
+    st.title("🛡️ QR Guardian")
+    st.write(words["subtitle"])
+    live = st.toggle(words["live"], value=True)
+
+    camera_tab, upload_tab, link_tab = st.tabs(
+        [words["camera"], words["upload"], words["link"]]
+    )
+
+    with camera_tab:
+        photo = st.camera_input(words["take_photo"])
+        if photo and st.button(words["check"], key="check_camera"):
+            text = decode_image(photo)
+            if text:
+                show_result(text, live, words)
+            else:
+                st.error(words["no_qr"])
+
+    with upload_tab:
+        image = st.file_uploader(
+            words["choose_image"], type=["png", "jpg", "jpeg", "bmp"]
+        )
+        if image and st.button(words["check"], key="check_upload"):
+            text = decode_image(image)
+            if text:
+                show_result(text, live, words)
+            else:
+                st.error(words["no_qr"])
+
+    with link_tab:
+        link = st.text_input(words["paste"])
+        if st.button(words["check"], key="check_link"):
+            if link.strip():
+                show_result(link.strip(), live, words)
+            else:
+                st.error(words["empty"])
+
+
+if __name__ == "__main__":
+    main()
