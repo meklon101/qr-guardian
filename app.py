@@ -152,7 +152,8 @@ def main():
     st.markdown(
         """
         <style>
-        .stApp { background: linear-gradient(160deg, #0d1117 0%, #161b22 60%, #1f1115 100%); }
+        .stApp { background: linear-gradient(160deg, #0d1117 0%, #161b22 60%, #1f1115 100%); color: #f0f6fc; }
+        .stApp p, .stApp h1, .stApp label, .stApp span { color: #f0f6fc !important; }
         h1 { font-size: 2.6rem !important; }
         .stButton > button {
             width: 100%; padding: 0.8rem; font-size: 1.15rem; font-weight: 700;
