@@ -15,6 +15,7 @@
 </head>
 <body>
 <video id="v" autoplay playsinline muted></video>
+<img id="shot" style="display:none;width:100%;border-radius:16px;aspect-ratio:4/3;object-fit:cover;">
 <button id="snap">📷</button>
 <div id="msg"></div>
 <script>
@@ -50,8 +51,16 @@
     canvas.height = video.videoHeight;
     canvas.getContext("2d").drawImage(video, 0, 0);
     const data = canvas.toDataURL("image/jpeg", 0.9);
+    const shot = document.getElementById("shot");
+    shot.src = data;
+    shot.style.display = "block";
+    video.style.display = "none";
+    if (video.srcObject) video.srcObject.getTracks().forEach(t => t.stop());
+    document.getElementById("snap").textContent = "🔄 Scan again";
+    document.getElementById("snap").onclick = function() { location.reload(); };
     send("streamlit:setComponentValue", {value: data, dataType: "json"});
     msg.textContent = "✓";
+    height();
   };
 </script>
 </body>
