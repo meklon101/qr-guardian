@@ -207,9 +207,13 @@ def main():
     language = st.session_state.get("language", "English")
     words = TEXT[language]
 
-    col1, col2, col3 = st.columns([1, 2, 1])
-    with col2:
-        st.image("logo.png", width=150)
+    logo_b64 = base64.b64encode(open("logo.png", "rb").read()).decode()
+    st.markdown(
+        f"<div style='text-align:center;'>"
+        f"<img src='data:image/png;base64,{logo_b64}' width='150' "
+        f"style='border-radius:32px;'/></div>",
+        unsafe_allow_html=True,
+    )
     st.markdown(
         "<h1 style='text-align:center; margin-top:0;'>QR Guardian</h1>",
         unsafe_allow_html=True,
