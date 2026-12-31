@@ -25,7 +25,7 @@ from project import (
 
 TEXT = {
     "English": {
-        "subtitle": "Check a QR code or link before you open it.",
+        "subtitle": "Check the QR code before you open it — and spot fakes in time.",
         "camera": "Camera",
         "upload": "Upload image",
         "link": "Paste link",
@@ -43,9 +43,11 @@ TEXT = {
         "dangerous": "DANGEROUS",
         "no_signs": "No phishing signs found.",
         "warning": "Do not enter passwords or payment details unless you trust this link.",
+        "listen": "🔊 Listen to result",
+        "big_text": "Big text",
     },
     "עברית": {
-        "subtitle": "בדוק קוד QR או קישור לפני שאתה פותח אותו.",
+        "subtitle": "בודקים את הקוד לפני שפותחים אותו, ומגלים זיופים בזמן.",
         "camera": "מצלמה",
         "upload": "העלאת תמונה",
         "link": "הדבקת קישור",
@@ -63,9 +65,11 @@ TEXT = {
         "dangerous": "מסוכן",
         "no_signs": "לא נמצאו סימני פישינג.",
         "warning": "אל תזין סיסמה או פרטי תשלום אם אינך סומך על הקישור.",
+        "listen": "🔊 הקראת התוצאה",
+        "big_text": "טקסט גדול",
     },
     "العربية": {
-        "subtitle": "افحص رمز QR أو الرابط قبل فتحه.",
+        "subtitle": "افحص رمز QR قبل فتحه — واكتشف التزييف في الوقت المناسب.",
         "camera": "الكاميرا",
         "upload": "رفع صورة",
         "link": "لصق رابط",
@@ -83,6 +87,8 @@ TEXT = {
         "dangerous": "خطير",
         "no_signs": "لم يتم العثور على علامات تصيّد.",
         "warning": "لا تدخل كلمة مرور أو بيانات دفع إذا لم تثق بالرابط.",
+        "listen": "🔊 استمع إلى النتيجة",
+        "big_text": "نص كبير",
     },
 }
 
@@ -163,6 +169,25 @@ def show_result(text, live, words, language="English"):
     else:
         st.success(label)
 
+    lang_code = {"עברית": "he-IL", "English": "en-US", "العربية": "ar-SA"}[language]
+    speak_text = f"{label}. {words['score']}: {score} / 100."
+    components.html(
+        f"""
+        <button onclick="speak()" style="width:100%;padding:12px;border:0;border-radius:12px;
+        background:#123;color:#fff;font-size:17px;font-weight:700;cursor:pointer;">
+        {words['listen']}</button>
+        <script>
+        function speak() {{
+          const u = new SpeechSynthesisUtterance({speak_text!r});
+          u.lang = "{lang_code}";
+          speechSynthesis.cancel();
+          speechSynthesis.speak(u);
+        }}
+        </script>
+        """,
+        height=55,
+    )
+
     real_findings = [f for f in findings if f["severity"] != "info"]
     if not real_findings:
         st.write(words["no_signs"])
@@ -208,7 +233,7 @@ def main():
         unsafe_allow_html=True,
     )
     st.markdown(
-        f"<p style='text-align:center; font-size:1.1rem;'>{words['subtitle']}</p>",
+        f"<p dir='auto' style='text-align:center; font-size:1.1rem;'>{words['subtitle']}</p>",
         unsafe_allow_html=True,
     )
     language = st.selectbox(
@@ -218,6 +243,12 @@ def main():
     )
     words = TEXT[language]
     live = st.toggle(words["live"], value=True)
+    if st.toggle(words["big_text"], value=False):
+        st.markdown(
+            "<style>.stApp p, .stApp label, .stApp span, .stButton > button "
+            "{ font-size: 1.35rem !important; }</style>",
+            unsafe_allow_html=True,
+        )
 
     camera_tab, upload_tab, link_tab = st.tabs(
         [words["camera"], words["upload"], words["link"]]
