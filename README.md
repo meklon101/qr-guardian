@@ -1,19 +1,56 @@
-# QR Guardian
+# 🛡️ QR Guardian
 
-#### Video Demo: <URL HERE>
+**Check a QR code or link before you open it.**
 
-#### Description:
+QR codes are everywhere — on tables, posters, parking meters and packages. Attackers know it too. A fake QR code can send you to a page that looks like your bank, PayPal or Israel Post, and steal your password before you notice.
 
-QR Guardian is a Python tool that checks a QR code before you open it. QR codes are everywhere today: restaurant menus, parking, payments, deliveries and advertisements. Attackers know this, and they use fake QR codes to send people to phishing websites that steal passwords and payment details. This attack is called quishing, which means QR phishing. The problem is simple: when you scan a QR code with your phone, you usually cannot see where it really goes until the page already opens. QR Guardian solves this problem by decoding the QR code first, analyzing what is inside it, and giving a clear risk report before the user opens anything.
+QR Guardian checks the link first and warns you about phishing signs, with a clear risk score from **0 to 100**.
 
-The tool works in two ways. The user can give it an image file that contains a QR code, or the user can give it a URL directly. If the input is an image, the tool decodes it locally with OpenCV. The image is not uploaded to any external service. After decoding, the tool identifies the type of content. It supports web links, WiFi networks, phone numbers, SMS messages, email links, locations, contacts, crypto payments and plain text. Each type gets its own checks. For example, an open WiFi network is marked as risky, an SMS code is checked for hidden links, and a crypto payment code gets a strong warning because crypto payments cannot be cancelled.
+## ▶️ Try it live
 
-For web links, QR Guardian runs two layers of checks. The first layer analyzes the link itself. It looks for brand impersonation, including international brands and Israeli brands such as banks and Israel Post. It detects look-alike domains, link shorteners that hide the destination, raw IP addresses instead of domain names, the @ trick in URLs, punycode domains that hide similar letters, missing HTTPS encryption, suspicious words such as login and verify, too many subdomains, risky domain endings, unusual ports, and messy domain names with many hyphens or digits.
+**https://qr-guardian.streamlit.app/**
 
-The second layer runs live checks in real time. The tool checks that the domain really exists in DNS, reads public registration data to find the age of the domain, follows redirects to see where the link really ends, fetches the page safely without running JavaScript, and looks for danger signs inside the page, such as a password form, a form that sends data to a different domain, or a page title that pretends to be a known brand. For HTTPS sites, it also checks the SSL certificate. If the user sets a Google Safe Browsing API key, the tool also checks the link against Google's database of dangerous websites.
+Works from your phone. No installation, no account. Hebrew, Arabic and English.
 
-Every finding has a severity level: high, medium, low or info. The findings are combined into a risk score from 0 to 100, and the final verdict is LIKELY SAFE, SUSPICIOUS or DANGEROUS. The report is printed in color in the terminal: green for safe, yellow for suspicious and red for dangerous. Each finding includes a simple explanation, and the report ends with a clear recommendation, so a normal user can understand the result without technical knowledge.
+## ✨ Features
 
-The project is organized into small functions. `decode_qr_image` extracts the text from a QR image. `classify_content` identifies the QR type. `analyze_content` and `analyze_url` run the checks. `check_brand_impersonation` detects fake brands. `check_online` runs the live checks, with helper functions for DNS, domain age, redirects, page content, SSL and Google Safe Browsing. `calculate_risk_score` and `verdict` turn findings into a score and a final answer. `print_report` prints the colorful report. The tests in `test_project.py` cover URL analysis, brand impersonation, QR type classification, page signals, domain age parsing, risk scoring and verdicts.
+- 📷 Scan a QR code with your phone camera
+- 🖼️ Upload a QR image, or paste a link directly
+- 🎯 Risk score 0–100 with a clear verdict: likely safe, suspicious, or dangerous
+- 🎭 Fake brand detection (PayPal, banks, Israel Post and more), including look-alike domains
+- 🔗 Shortened-link, raw-IP, `@`-trick and punycode detection
+- 🌐 Live checks: DNS, domain age, redirects, page content, SSL certificate
+- 📱 All QR types: links, WiFi, phone, SMS, email, location, contacts, crypto payments
+- 🌍 Hebrew, Arabic and English interface
 
-I built this project because I study offensive cybersecurity and penetration testing. In my studies I learned how attackers use social engineering and phishing, and QR codes are a perfect example: people trust them and scan without thinking. In the future, I plan to develop QR Guardian further with a graphical interface, camera scanning from a phone, and support for Hebrew, Arabic and English, so regular people can use it easily and stay safe.
+## 🎬 Demo
+
+Video: https://youtu.be/MAWXRmHUa-4
+
+## 🚀 Run it yourself
+
+pip install -r requirements.txt
+streamlit run app.py
+
+Or from the terminal:
+
+python project.py demo_qr.png
+python project.py "https://www.paypal.com"
+
+## 🧪 Tests
+
+pytest test_project.py -v
+
+## 🎓 About
+
+Built by **Muhammad Heikel**, a penetration testing student from Jerusalem, as the final project for Harvard's **CS50P — Introduction to Programming with Python** (completed December 2026).
+
+Certificate: https://cs50.harvard.edu/certificates/318bd027-0332-4e56-a615-c39c369583da
+
+## ⚠️ Disclaimer
+
+QR Guardian helps you spot phishing signs, but no tool can guarantee a link is safe. A low score is not a promise. Always stay alert, and never enter passwords or payment details on a page you do not fully trust.
+
+## 📄 License
+
+MIT — see [LICENSE](LICENSE).
