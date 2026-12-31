@@ -152,21 +152,28 @@ def main():
     st.markdown(
         """
         <style>
-        .stApp { background: linear-gradient(160deg, #0d1117 0%, #161b22 60%, #1f1115 100%); color: #f0f6fc; }
-        .stApp p, .stApp h1, .stApp label, .stApp span { color: #f0f6fc !important; }
-        h1 { font-size: 2.6rem !important; }
+        .stApp { background: linear-gradient(160deg, #eef6ff 0%, #ffffff 55%, #eafff3 100%); color: #123; }
+        .stApp p, .stApp h1, .stApp label, .stApp span { color: #123 !important; }
+        h1 { font-size: 2.6rem !important; letter-spacing: .5px; }
+        .block-container { max-width: 720px; padding-top: 2rem; }
         .stButton > button {
             width: 100%; padding: 0.8rem; font-size: 1.15rem; font-weight: 700;
-            border-radius: 14px; background: #ff4b4b; color: white; border: 0;
+            border-radius: 14px; background: #1a9e54; color: white; border: 0;
         }
-        .stButton > button:hover { background: #ff6b6b; color: white; }
+        .stButton > button:hover { background: #22c063; color: white; }
         [data-testid="stMetricValue"] { font-size: 2.4rem; }
         #MainMenu, footer { visibility: hidden; }
         </style>
         """,
         unsafe_allow_html=True,
     )
-    st.title("🛡️ QR Guardian")
+    col1, col2, col3 = st.columns([1, 1, 1])
+    with col2:
+        st.image("logo.png", width=130)
+    st.markdown(
+        "<h1 style='text-align:center; margin-top:0;'>QR Guardian</h1>",
+        unsafe_allow_html=True,
+    )
     st.write(words["subtitle"])
     live = st.toggle(words["live"], value=True)
 
